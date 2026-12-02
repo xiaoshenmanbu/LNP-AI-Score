@@ -1,0 +1,95 @@
+# 步骤按列表顺序执行。
+# transfer 为 true 时，先由机器人把液体从 from_station 搬到 to_station，到位后才向 device 下发 command。
+# sim_duration_sec 是模拟器里的设备运行时长，用来联调控制台。页面上的 params 仍展示工艺参数。
+
+steps:
+  - id: ai_screen
+    name: AI 转染效率预测
+    en: AI Transfection Screening
+    desc: 机器学习模型对候选组合进行转染效率预测与排序
+    device: ai_model
+    command: screen
+    transfer: false
+    sim_duration_sec: 6
+    params:
+      模型: LightGBM v2.3
+      候选组合数: "1,024"
+      输出: Top 10 组合
+      置信区间: "95%"
+      单次推理耗时: 38 s
+
+  - id: liquid_handle
+    name: 自动移液
+    en: Automated Liquid Handling
+    desc: 八通道移液工作站按配方完成试剂分装与混合
+    device: liquid_handler
+    command: dispense
+    transfer: true
+    from_station: prep
+    to_station: liquid
+    from_label: 备液区
+    to_label: 移液工位
+    sim_duration_sec: 8
+    params:
+      设备: Tecan Fluent 780
+      通道数: "8"
+      移液范围: 1–1000 μL
+      本次分配: 96 孔板 × 3
+      精度: "CV < 2%"
+
+  - id: lnp
+    name: 脂质纳米颗粒包封
+    en: LNP Encapsulation
+    desc: 微流控混合制备 LNP，在线监测粒径与包封率
+    device: encapsulator
+    command: encapsulate
+    transfer: true
+    from_station: liquid
+    to_station: lnp
+    from_label: 移液工位
+    to_label: 包封工位
+    sim_duration_sec: 7
+    params:
+      流速比: "3:1"
+      脂质浓度: 12 mg/mL
+      平均粒径: "~85 nm"
+      PDI: "< 0.15"
+      包封率: "≥ 92%"
+
+  - id: culture
+    name: 细胞培养
+    en: Cell Culture
+    desc: 恒温培养与换液操作，细胞活性在线监测
+    device: incubator
+    command: incubate
+    transfer: true
+    from_station: lnp
+    to_station: culture
+    from_label: 包封工位
+    to_label: 培养工位
+    sim_duration_sec: 9
+    params:
+      细胞系: HEK293T
+      接种密度: 1.2×10⁵ /mL
+      培养条件: "37°C · 5% CO₂"
+      培养时长: 24 h
+      存活率: "≥ 95%"
+
+  - id: luciferase
+    name: 荧光素酶反应
+    en: Luciferase Assay
+    desc: 化学发光检测相对荧光素酶活性，输出转染效率报告
+    device: plate_reader
+    command: read
+    transfer: true
+    from_station: culture
+    to_station: reader
+    from_label: 培养工位
+    to_label: 检测工位
+    sim_duration_sec: 6
+    params:
+      检测仪器: 酶标仪 (发光模块)
+      底物: D-Luciferin
+      积分时间: 1 s / 孔
+      数据处理: RLU 归一化
+      报告输出: 自动化

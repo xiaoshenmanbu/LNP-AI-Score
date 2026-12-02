@@ -1,0 +1,34 @@
+# driver: sim 走模拟器，real 走对应设备模块里的真机驱动。
+# 新增一台设备：在这里加一项，并在 backend/app/devices 增加模块后登记到 registry。
+
+devices:
+  robot:
+    kind: robot
+    name: 搬运机器人
+    driver: sim
+    sim_duration_sec: 3
+
+  ai_model:
+    kind: ai_model
+    name: AI 筛选服务
+    driver: sim
+
+  liquid_handler:
+    kind: liquid_handler
+    name: 移液工作站
+    driver: sim
+
+  encapsulator:
+    kind: encapsulator
+    name: 包封设备
+    driver: sim
+
+  incubator:
+    kind: incubator
+    name: 细胞培养设备
+    driver: sim
+
+  plate_reader:
+    kind: plate_reader
+    name: 酶标仪
+    driver: sim
