@@ -12,10 +12,11 @@ devices:
     kind: ai_model
     name: AI 筛选服务
     driver: real
-    python: E:/tranlnp/tranlnp/.venv/Scripts/python.exe
-    script: E:/tranlnp/tranlnp/screen_topn.py
-    input_csv: E:/tranlnp/tranlnp/sample_smiles.csv
-    model_dir: E:/tranlnp/tranlnp/dataset/Scaffold/FDS
+    # 相对仓库根目录，与 shenjiagent、translnp 同级。
+    python: translnp/.venv/Scripts/python.exe
+    script: translnp/screen_topn.py
+    input_csv: translnp/sample_smiles.csv
+    model_dir: translnp/dataset/Scaffold/FDS
     top_n: 10
 
   liquid_handler:

@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 
 ROOT = Path(__file__).resolve().parents[2]
+REPO = ROOT.parent
 
 
 class DeviceSpec(BaseModel):
@@ -54,11 +55,21 @@ def load_config() -> AppConfig:
         data = dict(body)
         data["id"] = device_id
         data.setdefault("kind", device_id)
+        for key in ("python", "script", "input_csv", "model_dir"):
+            if data.get(key):
+                data[key] = _locate(str(data[key]))
         devices.append(DeviceSpec.model_validate(data))
 
     steps = [StepSpec.model_validate(item) for item in pipeline_raw["steps"]]
     _validate(steps, devices)
     return AppConfig(steps=steps, devices=devices)
+
+
+def _locate(value: str) -> str:
+    path = Path(value.strip())
+    if path.is_absolute():
+        return str(path)
+    return str(REPO / path)
 
 
 def _read_yaml(path: Path) -> dict:
