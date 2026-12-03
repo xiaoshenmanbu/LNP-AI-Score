@@ -12,7 +12,7 @@ devices:
     kind: ai_model
     name: AI 筛选服务
     driver: real
-    # 相对仓库根目录，与 shenjiagent、translnp 同级。
+    # 相对仓库根目录。权重和 .venv 不进 Git，第一次连接时由 translnp/prepare.py 补在这个目录里。
     python: translnp/.venv/Scripts/python.exe
     script: translnp/screen_topn.py
     input_csv: translnp/sample_smiles.csv

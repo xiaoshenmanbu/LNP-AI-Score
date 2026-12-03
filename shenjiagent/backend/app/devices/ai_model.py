@@ -6,6 +6,8 @@ import asyncio
 import csv
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 import yaml
@@ -27,10 +29,12 @@ class TransLnpScreen(Instrument):
         self._process: asyncio.subprocess.Process | None = None
 
     async def connect(self) -> None:
-        python = Path(self.spec.python)
+        await asyncio.to_thread(self._prepare)
+        python = _python_executable(self.spec)
         script = Path(self.spec.script)
         csv_path = Path(self.spec.input_csv)
         model_dir = Path(self.spec.model_dir)
+        self.spec.python = str(python)
         if not python.is_file():
             raise ConnectionError(f"找不到 TransLNP 的 Python：{python}")
         if not script.is_file():
@@ -45,6 +49,22 @@ class TransLnpScreen(Instrument):
         self.candidate_count = _count_smiles(csv_path)
         self.default_top_n = min(self.spec.top_n, self.candidate_count)
         self.detail = "TransLNP"
+
+    def _prepare(self) -> None:
+        script = Path(self.spec.script)
+        prepare = script.parent / "prepare.py"
+        if not prepare.is_file():
+            return
+        completed = subprocess.run(
+            [sys.executable, str(prepare)],
+            cwd=str(script.parent),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if completed.returncode != 0:
+            detail = (completed.stderr or completed.stdout or "").strip()
+            raise ConnectionError(detail or "TransLNP 环境准备失败")
 
     async def abort(self) -> None:
         await super().abort()
@@ -117,6 +137,17 @@ def build(spec: DeviceSpec) -> Instrument:
     if spec.driver == "real":
         return TransLnpScreen(spec)
     raise ValueError(f"设备 {spec.id} 的 driver 只能是 sim 或 real")
+
+
+def _python_executable(spec: DeviceSpec) -> Path:
+    configured = Path(spec.python)
+    if configured.is_file():
+        return configured
+    root = Path(spec.script).resolve().parent
+    for candidate in (root / ".venv" / "Scripts" / "python.exe", root / ".venv" / "bin" / "python"):
+        if candidate.is_file():
+            return candidate
+    return configured
 
 
 def _count_smiles(path: Path) -> int:
