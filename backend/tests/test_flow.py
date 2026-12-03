@@ -86,6 +86,16 @@ class FlowTest(unittest.IsolatedAsyncioTestCase):
             self.assertLess(start_ai, move)
             self.assertLess(move, start)
 
+        self.assertTrue(engine.view().can_run_all)
+        kept = engine.steps[0].top_n
+        await engine.start(None, auto=True)
+        self.assertTrue(all(step.status != StepStatus.done for step in engine.steps))
+        self.assertEqual(engine.steps[0].top_n, kept)
+        self.assertTrue(any("重新从第一步开始" in item.message for item in engine.logs))
+        await engine.wait()
+        self.assertTrue(all(step.status == StepStatus.done for step in engine.steps))
+        self.assertTrue(engine.view().can_run_all)
+
     async def test_abort_during_transfer_does_not_start_device(self) -> None:
         device_spec = DeviceSpec(id="liquid_handler", kind="liquid_handler", name="移液工作站", driver="sim")
         robot_spec = DeviceSpec(id="robot", kind="robot", name="搬运机器人", driver="sim")

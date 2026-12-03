@@ -95,6 +95,9 @@ class Engine:
         async with self._lock:
             if self._task is not None and not self._task.done():
                 raise BusyError("已有步骤在执行")
+            if step_id is None and self._all_done():
+                self._reset_steps()
+                self.log("上一轮已结束，重新从第一步开始", "step")
             target = self._select(step_id)
             ensure_start(self.steps, target, self.robot.online)
             self.auto = auto
@@ -128,6 +131,16 @@ class Engine:
         task = self._task
         if task is not None:
             await task
+
+    def _all_done(self) -> bool:
+        return bool(self.steps) and all(step.status == StepStatus.done for step in self.steps)
+
+    def _reset_steps(self) -> None:
+        for step in self.steps:
+            step.status = StepStatus.idle
+            step.progress = 0.0
+            step.phase_progress = 0.0
+            step.results = []
 
     def _select(self, step_id: str | None) -> Step:
         if step_id is None:

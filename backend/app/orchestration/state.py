@@ -102,7 +102,7 @@ def build_view(
         eta_text=eta_text,
         dot=dot,
         dot_text=dot_text,
-        can_run_all=any(step.can_start for step in step_views),
+        can_run_all=any(step.can_start for step in step_views) or (all_done and not running),
         can_stop_all=running,
         steps=step_views,
         devices=[
