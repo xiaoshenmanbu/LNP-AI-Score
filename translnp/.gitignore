@@ -1,0 +1,9 @@
+**/**.pt
+**/**.pth
+.venv/
+__pycache__/
+*.py[cod]
+logs/
+*.zip
+*.whl
+dataset/Scaffold/fds_tail.bin
