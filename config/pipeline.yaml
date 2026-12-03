@@ -12,11 +12,10 @@ steps:
     transfer: false
     sim_duration_sec: 6
     params:
-      模型: LightGBM v2.3
-      候选组合数: "1,024"
-      输出: Top 10 组合
-      置信区间: "95%"
-      单次推理耗时: 38 s
+      模型: TransLNP
+      候选文件: sample_smiles.csv
+      候选数: "10"
+      划分: Scaffold + FDS
 
   - id: liquid_handle
     name: 自动移液

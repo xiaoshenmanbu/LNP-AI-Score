@@ -162,5 +162,31 @@ button { font-family: inherit; }
 #log .step { color: #2d6a9f; font-weight: 600; }
 #log .err { color: #8c3a3a; }
 
+.topn { width: 64px; border: 1px solid #b8c4cf; color: #1a3a5c; text-align: right; padding: 2px 6px; font: inherit; }
+.topn:disabled { color: #8a97a6; background: #f7f9fa; }
+.btn.result.ready { background: #1a3a5c; color: #fff; border-color: #1a3a5c; }
+.btn.result.ready:hover { background: #2d5a85; }
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 42, 60, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 20;
+}
+.dialog { width: min(860px, 100%); max-height: min(80vh, 760px); overflow: auto; background: #fff; border-top: 3px solid #1a3a5c; padding: 16px 18px 20px; }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dialog-head h3 { color: #1a3a5c; font-size: 16px; font-weight: 600; }
+.dialog-head .close { flex: none; padding: 6px 14px; }
+.dialog-note { color: #6b7784; font-size: 12.5px; margin: 8px 0 12px; }
+.hits { display: flex; flex-direction: column; gap: 12px; }
+.hit { display: flex; gap: 14px; border: 1px solid #e8edf2; padding: 10px; }
+.hit img { width: 180px; height: 110px; object-fit: contain; background: #fafbfc; border: 1px solid #eef1f4; }
+.hit-rank { color: #1a3a5c; font-weight: 600; }
+.hit-score { color: #2d6a9f; font-size: 13px; }
+.hit-target { color: #6b7784; font-size: 12.5px; }
+.hit-smiles { margin-top: 4px; font-family: Consolas, "Courier New", monospace; font-size: 12px; word-break: break-all; color: #2b3440; }
 .connecting { margin-top: 14px; color: #6b7784; background: #fff; border: 1px solid #dde3ea; padding: 18px 24px; }
 .footer { text-align: center; font-size: 12px; color: #9aa5b1; margin-top: 24px; }

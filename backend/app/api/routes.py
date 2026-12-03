@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, Field
 
 from app.errors import BusyError, GateError
 from app.orchestration.engine import Engine
 
 router = APIRouter(prefix="/api")
+
+
+class TopNRequest(BaseModel):
+    top_n: int = Field(ge=1)
 
 
 def _engine(request: Request) -> Engine:
@@ -33,6 +38,16 @@ async def run_all(request: Request) -> dict:
 @router.post("/pipeline/stop")
 async def stop_all(request: Request) -> dict:
     await _engine(request).stop()
+    return {"ok": True}
+
+
+@router.post("/steps/{step_id}/top-n")
+async def update_top_n(step_id: str, body: TopNRequest, request: Request) -> dict:
+    engine = _engine(request)
+    try:
+        await engine.set_top_n(step_id, body.top_n)
+    except GateError as exc:
+        await _reject(engine, exc)
     return {"ok": True}
 
 

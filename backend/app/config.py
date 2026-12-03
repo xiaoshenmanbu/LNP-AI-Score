@@ -17,6 +17,11 @@ class DeviceSpec(BaseModel):
     name: str
     driver: str = "sim"
     sim_duration_sec: float = 3
+    python: str = ""
+    script: str = ""
+    input_csv: str = ""
+    model_dir: str = ""
+    top_n: int = 10
 
 
 class StepSpec(BaseModel):

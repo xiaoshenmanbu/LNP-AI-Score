@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { abortStep, fetchPipeline, runAll, startStep, stopAll } from '../api/client'
+import { abortStep, fetchPipeline, runAll, setTopN, startStep, stopAll } from '../api/client'
 import { connectSocket } from '../api/socket'
 import type { PipelineSnapshot } from '../types/pipeline'
 
@@ -45,5 +45,6 @@ export const usePipelineStore = defineStore('pipeline', () => {
     stopAll: () => run(stopAll),
     startStep: (id: string) => run(() => startStep(id)),
     abortStep: (id: string) => run(() => abortStep(id)),
+    setTopN: (id: string, topN: number) => run(() => setTopN(id, topN)),
   }
 })

@@ -7,11 +7,12 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.hub import Hub
 from app.api.routes import router as api_router
 from app.api.ws import router as ws_router
-from app.config import load_config
+from app.config import ROOT, load_config
 from app.devices import build_devices
 from app.devices.base import Robot
 from app.orchestration.engine import Engine
@@ -47,6 +48,9 @@ app.add_middleware(
 )
 app.include_router(api_router)
 app.include_router(ws_router)
+_screen_dir = ROOT / "outputs" / "ai_screen"
+_screen_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/screen-images", StaticFiles(directory=_screen_dir), name="screen-images")
 
 
 def main() -> None:

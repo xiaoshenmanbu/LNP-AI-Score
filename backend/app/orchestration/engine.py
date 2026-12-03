@@ -60,7 +60,31 @@ class Engine:
                 continue
             device.online = True
             self.log(f"{device.name} 已连接（{device.detail}）", "ok")
+        self._sync_screen_limits()
         self.log("系统初始化完成", "ok")
+        await self.emit()
+
+    def _sync_screen_limits(self) -> None:
+        for step in self.steps:
+            count = int(getattr(step.device, "candidate_count", 0) or 0)
+            if count <= 0:
+                continue
+            step.adjustable = True
+            step.top_n_max = count
+            default = int(getattr(step.device, "default_top_n", count) or count)
+            step.top_n = min(max(default, 1), count)
+
+    async def set_top_n(self, step_id: str, top_n: int) -> None:
+        if self.state == "running":
+            raise GateError("流程运行中不能修改前 N 名")
+        step = next((item for item in self.steps if item.spec.id == step_id), None)
+        if step is None:
+            raise GateError("未知步骤")
+        if not step.adjustable:
+            raise GateError("这一步不能设置前 N 名")
+        if top_n < 1 or top_n > step.top_n_max:
+            raise GateError(f"前 N 名需要在 1 到 {step.top_n_max} 之间")
+        step.top_n = top_n
         await self.emit()
 
     async def shutdown(self) -> None:
@@ -175,6 +199,7 @@ class Engine:
         try:
             step.progress = 0
             step.phase_progress = 0
+            step.results = []
             if step.spec.transfer:
                 phase = "transfer"
                 step.status = StepStatus.transferring

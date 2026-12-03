@@ -13,6 +13,15 @@ export interface DeviceState {
   detail: string
 }
 
+export interface ScreenHit {
+  rank: number
+  smiles: string
+  score: number
+  level: string
+  target: number | null
+  image: string
+}
+
 export interface StepState {
   id: string
   index: number
@@ -28,6 +37,11 @@ export interface StepState {
   to_label: string
   can_start: boolean
   can_abort: boolean
+  adjustable: boolean
+  top_n: number
+  top_n_max: number
+  results_ready: boolean
+  results: ScreenHit[]
 }
 
 export interface PipelineSnapshot {

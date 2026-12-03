@@ -7,5 +7,6 @@ venv/
 frontend/node_modules/
 frontend/dist/
 .tools/
+outputs/
 .idea/
 *.log

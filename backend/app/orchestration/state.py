@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.devices.base import Device
-from app.schemas import DeviceView, LogView, PipelineView, StepStatus, StepView
+from app.schemas import DeviceView, LogView, PipelineView, ScreenHit, StepStatus, StepView
 from app.steps.base import Step
 
 LABELS = {
@@ -83,6 +83,11 @@ def build_view(
                 to_label=step.spec.to_label,
                 can_start=not running and first_open is step and ready,
                 can_abort=running and step.spec.id == current_id,
+                adjustable=step.adjustable,
+                top_n=step.top_n,
+                top_n_max=step.top_n_max,
+                results_ready=step.status == StepStatus.done and bool(step.results),
+                results=[ScreenHit.model_validate(item) for item in step.results],
             )
         )
 

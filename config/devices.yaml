@@ -11,7 +11,12 @@ devices:
   ai_model:
     kind: ai_model
     name: AI 筛选服务
-    driver: sim
+    driver: real
+    python: E:/tranlnp/tranlnp/.venv/Scripts/python.exe
+    script: E:/tranlnp/tranlnp/screen_topn.py
+    input_csv: E:/tranlnp/tranlnp/sample_smiles.csv
+    model_dir: E:/tranlnp/tranlnp/dataset/Scaffold/FDS
+    top_n: 10
 
   liquid_handler:
     kind: liquid_handler

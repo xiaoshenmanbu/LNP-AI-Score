@@ -58,6 +58,7 @@ class FlowTest(unittest.IsolatedAsyncioTestCase):
         for step in config.steps:
             step.sim_duration_sec = 0.05
         for device in config.devices:
+            device.driver = "sim"
             device.sim_duration_sec = 0.05
 
         devices = build_devices(config.devices)
@@ -115,6 +116,8 @@ class FlowTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_later_step_is_blocked_until_previous_done(self) -> None:
         config = load_config()
+        for device in config.devices:
+            device.driver = "sim"
         devices = build_devices(config.devices)
         robot = devices["robot"]
         assert isinstance(robot, Robot)

@@ -29,6 +29,15 @@ class DeviceView(BaseModel):
     detail: str
 
 
+class ScreenHit(BaseModel):
+    rank: int
+    smiles: str
+    score: float
+    level: str
+    target: float | None = None
+    image: str
+
+
 class StepView(BaseModel):
     id: str
     index: int
@@ -44,6 +53,11 @@ class StepView(BaseModel):
     to_label: str
     can_start: bool
     can_abort: bool
+    adjustable: bool = False
+    top_n: int = 1
+    top_n_max: int = 1
+    results_ready: bool = False
+    results: list[ScreenHit] = Field(default_factory=list)
 
 
 class PipelineView(BaseModel):
